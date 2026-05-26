@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Noho — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --cream: #EFE6CA;
+    --sage: #516048;
+    --charcoal: #2B2B2B;
+    --amber: #885222;
+    --amber-light: #c9a96e;
+    --light-sage: #c8d4c0;
+    --card-bg: #FAF6ED;
+    --card-border: rgba(43,43,43,0.08);
+  }
+
+  body {
+    background: var(--charcoal);
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 0 40px;
+  }
+
+  .phone {
+    width: 100%;
+    max-width: 390px;
+    background: var(--cream);
+    min-height: 844px;
+    border-radius: 44px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.08);
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ══════════════════════════════
+     DASHBOARD SCREEN
+  ══════════════════════════════ */
+
+  .dash-header {
+    background: var(--charcoal);
+    padding: 52px 24px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dash-header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(136,82,34,0.08);
+  }
+
+  .dash-header::after {
+    content: '';
+    position: absolute;
+    bottom: -28px; left: -5%;
+    width: 110%; height: 56px;
+    background: var(--cream);
+    border-radius: 50% 50% 0 0;
+  }
+
+  .project-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(239,230,202,0.1);
+    border: 1px solid rgba(239,230,202,0.15);
+    border-radius: 20px;
+    padding: 5px 12px 5px 8px;
+    margin-bottom: 16px;
+  }
+
+  .project-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--amber-light);
+  }
+
+  .project-name {
+    font-size: 11px;
+    color: var(--cream);
+    font-weight: 400;
+    opacity: 0.7;
+    letter-spacing: 0.04em;
+  }
+
+  .stage-badge-header {
+    background: var(--amber);
+    color: var(--cream);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 20px;
+    float: right;
+    margin-top: 2px;
+  }
+
+  .greeting {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--cream);
+    line-height: 1.1;
+    margin-bottom: 3px;
+  }
+
+  .greeting-sub {
+    font-size: 13px;
+    color: var(--cream);
+    opacity: 0.45;
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  /* ── CONTENT ── */
+  .dash-content {
+    padding: 36px 18px 100px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* ── STAGE CARD ── */
+  .stage-card {
+    background: white;
+    border-radius: 14px;
+    padding: 16px 18px;
+    border: 1px solid var(--card-border);
+  }
+
+  .stage-card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--amber);
+    margin-bottom: 10px;
+  }
+
+  .stage-card-title em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--charcoal);
+  }
+
+  .progress-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .progress-label-sm {
+    font-size: 11px;
+    color: var(--charcoal);
+    opacity: 0.45;
+    font-weight: 400;
+  }
+
+  .progress-pct {
+    font-size: 11px;
+    color: var(--charcoal);
+    opacity: 0.45;
+    font-weight: 500;
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: rgba(43,43,43,0.08);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--sage);
+    border-radius: 3px;
+    transition: width 1s ease;
+  }
+
+  /* ── TWO COL CARDS ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .mini-card {
+    background: white;
+    border-radius: 14px;
+    padding: 14px 15px;
+    border: 1px solid var(--card-border);
+  }
+
+  .mini-card-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--amber);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .budget-amount {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--charcoal);
+    line-height: 1;
+    margin-bottom: 2px;
+  }
+
+  .budget-of {
+    font-size: 10.5px;
+    color: var(--charcoal);
+    opacity: 0.45;
+    margin-bottom: 8px;
+  }
+
+  .budget-bar {
+    height: 4px;
+    background: rgba(43,43,43,0.08);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+
+  .budget-fill {
+    height: 100%;
+    background: var(--amber);
+    border-radius: 2px;
+    width: 12%;
+    transition: width 1s ease;
+  }
+
+  .budget-pct {
+    font-size: 10px;
+    color: var(--charcoal);
+    opacity: 0.4;
+  }
+
+  .contingency-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(43,43,43,0.06);
+  }
+
+  .contingency-label {
+    font-size: 10px;
+    color: var(--charcoal);
+    opacity: 0.4;
+  }
+
+  .contingency-val {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--sage);
+  }
+
+  /* Quotes card */
+  .quote-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(43,43,43,0.05);
+  }
+
+  .quote-row:last-of-type { border-bottom: none; }
+
+  .quote-label {
+    font-size: 11px;
+    color: var(--charcoal);
+    opacity: 0.55;
+  }
+
+  .quote-num {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--charcoal);
+  }
+
+  .quote-num.outstanding { color: var(--amber); }
+
+  .chase-link {
+    display: block;
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--amber);
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .chase-link:hover { opacity: 0.7; }
+
+  /* ── UP NEXT CARD ── */
+  .up-next-card {
+    background: white;
+    border-radius: 14px;
+    padding: 16px 18px;
+    border: 1px solid var(--card-border);
+  }
+
+  .up-next-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--charcoal);
+    margin-bottom: 12px;
+  }
+
+  .task-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(43,43,43,0.05);
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .task-item:last-child { border-bottom: none; }
+  .task-item:hover { opacity: 0.75; }
+
+  .task-check {
+    width: 18px; height: 18px;
+    border-radius: 4px;
+    border: 1.5px solid rgba(43,43,43,0.2);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    background: white;
+  }
+
+  .task-item.done .task-check {
+    background: var(--sage);
+    border-color: var(--sage);
+  }
+
+  .task-item.done .task-check::after {
+    content: '✓';
+    font-size: 10px;
+    color: white;
+    font-weight: 700;
+  }
+
+  .task-text {
+    font-size: 12px;
+    color: var(--charcoal);
+    flex: 1;
+    line-height: 1.35;
+    font-weight: 400;
+  }
+
+  .task-item.done .task-text {
+    text-decoration: line-through;
+    opacity: 0.35;
+  }
+
+  .task-tag {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    padding: 3px 8px;
+    border-radius: 10px;
+    text-transform: uppercase;
+  }
+
+  .tag-done {
+    background: rgba(81,96,72,0.1);
+    color: var(--sage);
+  }
+
+  .tag-now {
+    background: rgba(136,82,34,0.1);
+    color: var(--amber);
+  }
+
+  /* ── PULSE CARD ── */
+  .pulse-card {
+    background: var(--charcoal);
+    border-radius: 14px;
+    padding: 16px 18px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pulse-card::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: rgba(136,82,34,0.12);
+  }
+
+  .pulse-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--cream);
+    margin-bottom: 2px;
+  }
+
+  .pulse-title em {
+    font-style: italic;
+    color: var(--amber-light);
+    font-weight: 300;
+  }
+
+  .pulse-sub {
+    font-size: 10.5px;
+    color: var(--cream);
+    opacity: 0.35;
+    margin-bottom: 14px;
+    font-weight: 300;
+  }
+
+  .emoji-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .emoji-opt {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  .emoji-face {
+    font-size: 26px;
+    transition: transform 0.2s;
+    line-height: 1;
+  }
+
+  .emoji-opt:hover .emoji-face { transform: scale(1.2); }
+  .emoji-opt.selected .emoji-face { transform: scale(1.25); }
+
+  .emoji-check {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(239,230,202,0.25);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .emoji-opt.selected .emoji-check {
+    background: var(--amber);
+    border-color: var(--amber);
+  }
+
+  .emoji-opt.selected .emoji-check::after {
+    content: '✓';
+    font-size: 9px;
+    color: white;
+    font-weight: 700;
+  }
+
+  .pulse-submitted {
+    display: none;
+    text-align: center;
+    padding: 8px 0;
+  }
+
+  .pulse-submitted.show { display: block; }
+
+  .pulse-submitted p {
+    font-size: 12px;
+    color: var(--cream);
+    opacity: 0.6;
+    font-style: italic;
+  }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    max-width: 390px;
+    background: white;
+    border-top: 1px solid rgba(43,43,43,0.08);
+    display: flex;
+    padding: 10px 0 20px;
+  }
+
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .nav-item:hover { opacity: 0.6; }
+
+  .nav-icon {
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  .nav-label {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--charcoal);
+    opacity: 0.35;
+    font-weight: 500;
+  }
+
+  .nav-item.active .nav-label { opacity: 1; color: var(--amber); }
+  .nav-item.active .nav-icon { filter: none; }
+
+  .nav-dot {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--amber);
+    margin-top: -2px;
+    opacity: 0;
+  }
+
+  .nav-item.active .nav-dot { opacity: 1; }
+
+  /* ══════════════════════════════
+     STAGES SCREEN
+  ══════════════════════════════ */
+
+  .stages-header {
+    background: var(--charcoal);
+    padding: 52px 24px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stages-header::after {
+    content: '';
+    position: absolute;
+    bottom: -28px; left: -5%;
+    width: 110%; height: 56px;
+    background: var(--cream);
+    border-radius: 50% 50% 0 0;
+  }
+
+  .stages-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: var(--cream);
+    margin-bottom: 4px;
+  }
+
+  .stages-title em { font-style: italic; color: var(--amber-light); }
+
+  .stages-sub {
+    font-size: 11px;
+    color: var(--cream);
+    opacity: 0.35;
+    font-weight: 300;
+  }
+
+  .stages-content {
+    padding: 36px 18px 100px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .stage-row {
+    background: white;
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border: 1px solid var(--card-border);
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stage-row:hover { transform: translateX(3px); }
+
+  .stage-row.current {
+    border-color: rgba(136,82,34,0.2);
+    background: rgba(136,82,34,0.03);
+  }
+
+  .stage-row.completed { opacity: 0.6; }
+
+  .stage-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: rgba(43,43,43,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--charcoal);
+    flex-shrink: 0;
+  }
+
+  .stage-row.current .stage-num {
+    background: var(--amber);
+    color: white;
+  }
+
+  .stage-row.completed .stage-num {
+    background: var(--sage);
+    color: white;
+  }
+
+  .stage-row.completed .stage-num::after {
+    content: '✓';
+  }
+
+  .stage-row.completed .stage-num-text { display: none; }
+
+  .stage-info { flex: 1; }
+
+  .stage-row-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--charcoal);
+    margin-bottom: 2px;
+  }
+
+  .stage-row-sub {
+    font-size: 10.5px;
+    color: var(--charcoal);
+    opacity: 0.4;
+    font-weight: 300;
+  }
+
+  .stage-status {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 10px;
+  }
+
+  .status-done { background: rgba(81,96,72,0.1); color: var(--sage); }
+  .status-active { background: rgba(136,82,34,0.1); color: var(--amber); }
+  .status-locked { background: rgba(43,43,43,0.06); color: rgba(43,43,43,0.3); }
+
+  /* ══════════════════════════════
+     JOURNAL SCREEN
+  ══════════════════════════════ */
+
+  .journal-header {
+    background: var(--charcoal);
+    padding: 52px 24px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .journal-header::after {
+    content: '';
+    position: absolute;
+    bottom: -28px; left: -5%;
+    width: 110%; height: 56px;
+    background: var(--cream);
+    border-radius: 50% 50% 0 0;
+  }
+
+  .journal-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: var(--cream);
+    margin-bottom: 4px;
+  }
+
+  .journal-title em { font-style: italic; color: var(--amber-light); }
+
+  .journal-sub {
+    font-size: 11px;
+    color: var(--cream);
+    opacity: 0.35;
+    font-weight: 300;
+  }
+
+  .journal-content {
+    padding: 36px 18px 100px;
+  }
+
+  .journal-week {
+    margin-bottom: 24px;
+  }
+
+  .week-label {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--amber);
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .week-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--amber);
+    opacity: 0.2;
+  }
+
+  .journal-entry {
+    background: white;
+    border-radius: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--card-border);
+    margin-bottom: 8px;
+  }
+
+  .entry-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .entry-emoji { font-size: 20px; }
+
+  .entry-date {
+    font-size: 10px;
+    color: var(--charcoal);
+    opacity: 0.35;
+  }
+
+  .entry-text {
+    font-size: 12px;
+    color: var(--charcoal);
+    font-weight: 300;
+    line-height: 1.6;
+    opacity: 0.75;
+    font-style: italic;
+  }
+
+  .new-entry-btn {
+    width: 100%;
+    background: var(--charcoal);
+    color: var(--cream);
+    border: none;
+    border-radius: 12px;
+    padding: 15px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-bottom: 16px;
+  }
+
+  .new-entry-btn:hover { background: var(--amber); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .dash-content > * {
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .dash-content > *:nth-child(1) { animation-delay: 0.05s; }
+  .dash-content > *:nth-child(2) { animation-delay: 0.1s; }
+  .dash-content > *:nth-child(3) { animation-delay: 0.15s; }
+  .dash-content > *:nth-child(4) { animation-delay: 0.2s; }
+  .dash-content > *:nth-child(5) { animation-delay: 0.25s; }
+
+  .stage-row { animation: slideIn 0.3s ease both; }
+  .stage-row:nth-child(1) { animation-delay: 0.05s; }
+  .stage-row:nth-child(2) { animation-delay: 0.09s; }
+  .stage-row:nth-child(3) { animation-delay: 0.13s; }
+  .stage-row:nth-child(4) { animation-delay: 0.17s; }
+  .stage-row:nth-child(5) { animation-delay: 0.21s; }
+  .stage-row:nth-child(6) { animation-delay: 0.25s; }
+  .stage-row:nth-child(7) { animation-delay: 0.29s; }
+  .stage-row:nth-child(8) { animation-delay: 0.33s; }
+  .stage-row:nth-child(9) { animation-delay: 0.37s; }
+  .stage-row:nth-child(10) { animation-delay: 0.41s; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--charcoal);
+    color: var(--cream);
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 400;
+    opacity: 0;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    z-index: 100;
+    max-width: 320px;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+  <!-- ══════════════ DASHBOARD ══════════════ -->
+  <div class="screen active" id="screen-home">
+
+    <div class="dash-header">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+        <div class="project-pill">
+          <div class="project-dot"></div>
+          <span class="project-name">The Gladwin Reno</span>
+        </div>
+        <div class="stage-badge-header">Stage 5 of 10</div>
+      </div>
+      <div class="greeting">Hello, Natasha</div>
+      <div class="greeting-sub">welcome back!</div>
+    </div>
+
+    <div class="dash-content">
+
+      <!-- Stage progress -->
+      <div class="stage-card">
+        <div class="stage-card-title">Stage 5 — <em>Getting Quotes</em></div>
+        <div class="progress-row">
+          <span class="progress-label-sm">Your progress</span>
+          <span class="progress-pct" id="dash-pct">50% complete</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="dash-progress" style="width:50%"></div>
+        </div>
+      </div>
+
+      <!-- Budget + Quotes -->
+      <div class="two-col">
+
+        <div class="mini-card">
+          <div class="mini-card-title">Budget</div>
+          <div class="budget-amount">$45k</div>
+          <div class="budget-of">Spent of $380k</div>
+          <div class="budget-bar">
+            <div class="budget-fill"></div>
+          </div>
+          <div class="budget-pct">12% of total budget</div>
+          <div class="contingency-row">
+            <span class="contingency-label">Contingency</span>
+            <span class="contingency-val">$57k</span>
+          </div>
+        </div>
+
+        <div class="mini-card">
+          <div class="mini-card-title">Quotes</div>
+          <div class="quote-row">
+            <span class="quote-label">Received</span>
+            <span class="quote-num">4</span>
+          </div>
+          <div class="quote-row">
+            <span class="quote-label">Outstanding</span>
+            <span class="quote-num outstanding">3</span>
+          </div>
+          <div class="quote-row">
+            <span class="quote-label">Accepted</span>
+            <span class="quote-num">1</span>
+          </div>
+          <a class="chase-link" onclick="showToast('Opening quote tracker…')">Chase outstanding →</a>
+        </div>
+
+      </div>
+
+      <!-- Up next -->
+      <div class="up-next-card">
+        <div class="up-next-title">Up next</div>
+
+        <div class="task-item done" onclick="toggleTask(this)">
+          <div class="task-check"></div>
+          <span class="task-text">Request quotes from electrician & plumber</span>
+          <span class="task-tag tag-done">Done</span>
+        </div>
+
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-check"></div>
+          <span class="task-text">Compare electrical & plumbing quotes</span>
+          <span class="task-tag tag-now">Now</span>
+        </div>
+
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-check"></div>
+          <span class="task-text">Chase outstanding quote from tiler</span>
+          <span class="task-tag tag-now">Now</span>
+        </div>
+
+      </div>
+
+      <!-- Weekly Pulse -->
+      <div class="pulse-card">
+        <div class="pulse-title">This week — <em>How are you feeling?</em></div>
+        <div class="pulse-sub">Tap to check in · takes 10 seconds</div>
+
+        <div class="emoji-row" id="emoji-row">
+          <div class="emoji-opt" onclick="selectEmoji(this, 'overwhelmed')">
+            <span class="emoji-face">😅</span>
+            <div class="emoji-check"></div>
+          </div>
+          <div class="emoji-opt" onclick="selectEmoji(this, 'frustrated')">
+            <span class="emoji-face">😤</span>
+            <div class="emoji-check"></div>
+          </div>
+          <div class="emoji-opt" onclick="selectEmoji(this, 'okay')">
+            <span class="emoji-face">🙂</span>
+            <div class="emoji-check"></div>
+          </div>
+          <div class="emoji-opt" onclick="selectEmoji(this, 'unsure')">
+            <span class="emoji-face">😶</span>
+            <div class="emoji-check"></div>
+          </div>
+        </div>
+
+        <div class="pulse-submitted" id="pulse-submitted">
+          <p>Logged ✦ See you next week</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════ STAGES ══════════════ -->
+  <div class="screen" id="screen-stages">
+
+    <div class="stages-header">
+      <div class="stages-title">Your <em>journey</em></div>
+      <div class="stages-sub">10 stages · tap to open any stage</div>
+    </div>
+
+    <div class="stages-content">
+
+      <div class="stage-row completed" onclick="showToast('Stage 1 complete ✓')">
+        <div class="stage-num completed"><span class="stage-num-text"></span></div>
+        <div class="stage-info">
+          <div class="stage-row-title">The Space</div>
+          <div class="stage-row-sub">Your north star is set</div>
+        </div>
+        <span class="stage-status status-done">Done</span>
+      </div>
+
+      <div class="stage-row completed" onclick="showToast('Stage 2 complete ✓')">
+        <div class="stage-num completed"><span class="stage-num-text"></span></div>
+        <div class="stage-info">
+          <div class="stage-row-title">The Inspiration</div>
+          <div class="stage-row-sub">Brief shared with designer</div>
+        </div>
+        <span class="stage-status status-done">Done</span>
+      </div>
+
+      <div class="stage-row completed" onclick="showToast('Stage 3 complete ✓')">
+        <div class="stage-num completed"><span class="stage-num-text"></span></div>
+        <div class="stage-info">
+          <div class="stage-row-title">Engaging a Pro</div>
+          <div class="stage-row-sub">Designer contracted</div>
+        </div>
+        <span class="stage-status status-done">Done</span>
+      </div>
+
+      <div class="stage-row completed" onclick="showToast('Stage 4 complete ✓')">
+        <div class="stage-num completed"><span class="stage-num-text"></span></div>
+        <div class="stage-info">
+          <div class="stage-row-title">Developing the Design</div>
+          <div class="stage-row-sub">Plans approved</div>
+        </div>
+        <span class="stage-status status-done">Done</span>
+      </div>
+
+      <div class="stage-row current" onclick="showToast('Opening Stage 5…')">
+        <div class="stage-num" style="background:var(--amber);color:white;">5</div>
+        <div class="stage-info">
+          <div class="stage-row-title">Getting Quotes</div>
+          <div class="stage-row-sub">3 quotes outstanding</div>
+        </div>
+        <span class="stage-status status-active">Active</span>
+      </div>
+
+      <div class="stage-row" onclick="showToast('Unlocks when Stage 5 is complete')">
+        <div class="stage-num" style="color:rgba(43,43,43,0.3);">6</div>
+        <div class="stage-info">
+          <div class="stage-row-title">Approvals & Permits</div>
+          <div class="stage-row-sub">Council consent process</div>
+        </div>
+        <span class="stage-status status-locked">Next</span>
+      </div>
+
+      <div class="stage-row" onclick="showToast('Unlocks when Stage 6 is complete')">
+        <div class="stage-num" style="color:rgba(43,43,43,0.3);">7</div>
+        <div class="stage-info">
+          <div class="stage-row-title">Review & Decide</div>
+          <div class="stage-row-sub">The gate before contracts</div>
+        </div>
+        <span class="stage-status status-locked">Locked</span>
+      </div>
+
+      <div class="stage-row" onclick="showToast('Unlocks when Stage 7 is complete')">
+        <div class="stage-num" style="color:rgba(43,43,43,0.3);">8</div>
+        <div class="stage-info">
+          <div class="stage-row-title">Contracts & the Build</div>
+          <div class="stage-row-sub">Stay in control on site</div>
+        </div>
+        <span class="stage-status status-locked">Locked</span>
+      </div>
+
+      <div class="stage-row" onclick="showToast('Unlocks when Stage 8 is complete')">
+        <div class="stage-num" style="color:rgba(43,43,43,0.3);">9</div>
+        <div class="stage-info">
+          <div class="stage-row-title">Defects & Walkthrough</div>
+          <div class="stage-row-sub">Never pay too early</div>
+        </div>
+        <span class="stage-status status-locked">Locked</span>
+      </div>
+
+      <div class="stage-row" onclick="showToast('Unlocks when Stage 9 is complete')">
+        <div class="stage-num" style="color:rgba(43,43,43,0.3);">10</div>
+        <div class="stage-info">
+          <div class="stage-row-title">Handover & Close</div>
+          <div class="stage-row-sub">Close it out properly</div>
+        </div>
+        <span class="stage-status status-locked">Locked</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════ JOURNAL ══════════════ -->
+  <div class="screen" id="screen-journal">
+
+    <div class="journal-header">
+      <div class="journal-title">Project <em>journal</em></div>
+      <div class="journal-sub">Your record of the journey</div>
+    </div>
+
+    <div class="journal-content">
+
+      <button class="new-entry-btn" onclick="showToast('New entry coming soon…')">+ Add this week's entry</button>
+
+      <div class="journal-week">
+        <div class="week-label">This week · Week 18</div>
+
+        <div class="journal-entry">
+          <div class="entry-top">
+            <span class="entry-emoji">😅</span>
+            <span class="entry-date">19 May 2026</span>
+          </div>
+          <div class="entry-text">"Still waiting on the tiler's quote. Starting to feel like we're losing momentum. The electrician came back $8k over what we budgeted which was a bit of a shock."</div>
+        </div>
+      </div>
+
+      <div class="journal-week">
+        <div class="week-label">Last week · Week 17</div>
+
+        <div class="journal-entry">
+          <div class="entry-top">
+            <span class="entry-emoji">🙂</span>
+            <span class="entry-date">12 May 2026</span>
+          </div>
+          <div class="entry-text">"Sent out all the quote requests. Feels like things are finally moving after the design phase dragged on. Three quotes already back which is faster than expected."</div>
+        </div>
+      </div>
+
+      <div class="journal-week">
+        <div class="week-label">Week 16</div>
+
+        <div class="journal-entry">
+          <div class="entry-top">
+            <span class="entry-emoji">😤</span>
+            <span class="entry-date">5 May 2026</span>
+          </div>
+          <div class="entry-text">"Final plans approved after the third revision. Took way longer than expected but the result is exactly what we wanted. Ready to go to market for quotes now."</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════ ACCOUNT ══════════════ -->
+  <div class="screen" id="screen-account">
+    <div class="journal-header">
+      <div class="journal-title">Your <em>account</em></div>
+      <div class="journal-sub">Natasha Gladwin · Founding Member</div>
+    </div>
+    <div style="padding:36px 18px;">
+      <div class="stage-card" style="margin-bottom:12px;">
+        <div class="stage-card-title">Membership</div>
+        <div style="font-size:13px;color:var(--charcoal);font-weight:300;line-height:1.6;">
+          <strong style="color:var(--sage);">Founding Member ✦</strong><br>
+          $10 NZD/month · locked for life<br>
+          <span style="opacity:0.45;font-size:11px;">Next billing: 1 June 2026</span>
+        </div>
+      </div>
+      <div class="stage-card">
+        <div class="stage-card-title">Your project</div>
+        <div style="font-size:13px;color:var(--charcoal);font-weight:300;line-height:1.8;">
+          <strong>The Gladwin Reno</strong><br>
+          <span style="opacity:0.45;font-size:11px;">Renovation · Started March 2026</span><br><br>
+          Stage 5 of 10<br>
+          <span style="opacity:0.45;font-size:11px;">Est. completion: December 2026</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ BOTTOM NAV ══════════════ -->
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="switchScreen('home', this)">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Home</span>
+      <div class="nav-dot"></div>
+    </div>
+    <div class="nav-item" onclick="switchScreen('stages', this)">
+      <span class="nav-icon">☰</span>
+      <span class="nav-label">Stages</span>
+      <div class="nav-dot"></div>
+    </div>
+    <div class="nav-item" onclick="switchScreen('journal', this)">
+      <span class="nav-icon">📓</span>
+      <span class="nav-label">Journal</span>
+      <div class="nav-dot"></div>
+    </div>
+    <div class="nav-item" onclick="switchScreen('account', this)">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label">Account</span>
+      <div class="nav-dot"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  function switchScreen(name, navEl) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+    navEl.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function toggleTask(el) {
+    const isDone = el.classList.contains('done');
+    el.classList.toggle('done');
+    const tag = el.querySelector('.task-tag');
+    if (!isDone) {
+      tag.textContent = 'Done';
+      tag.className = 'task-tag tag-done';
+      updateProgress();
+    } else {
+      tag.textContent = 'Now';
+      tag.className = 'task-tag tag-now';
+      updateProgress();
+    }
+  }
+
+  function updateProgress() {
+    const tasks = document.querySelectorAll('.task-item');
+    const done = document.querySelectorAll('.task-item.done').length;
+    const pct = Math.round((done / tasks.length) * 100);
+    // map to 40-100% range for visual
+    const display = Math.round(40 + (pct / 100) * 60);
+    document.getElementById('dash-progress').style.width = display + '%';
+    document.getElementById('dash-pct').textContent = display + '% complete';
+  }
+
+  function selectEmoji(el, mood) {
+    document.querySelectorAll('.emoji-opt').forEach(e => e.classList.remove('selected'));
+    el.classList.add('selected');
+    setTimeout(() => {
+      document.getElementById('emoji-row').style.display = 'none';
+      document.getElementById('pulse-submitted').classList.add('show');
+      showToast('Pulse logged ✦ See you next week');
+    }, 600);
+  }
+
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // Animate progress bar on load
+  setTimeout(() => {
+    document.getElementById('dash-progress').style.width = '50%';
+    document.querySelector('.budget-fill').style.width = '12%';
+  }, 300);
+</script>
+</body>
+</html>
